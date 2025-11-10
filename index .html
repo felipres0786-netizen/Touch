@@ -1,0 +1,365 @@
+<!-- Estudio de Belleza Touch - Rediseño Totalmente Responsivo con Logo en el Centro -->
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Touch Beauty Studio</title>
+  <!-- Carga de Tailwind CSS para un diseño moderno y responsivo -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Configuración de Tailwind para colores personalizados y fuente
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            'primary-dark': '#0a0a0a',
+            'accent-gold': '#d6c3a5', // Color beige/dorado lujoso
+            'light-gold': '#f0d9b5',
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* 1. Estilos para el Efecto de Escarcha Dorada */
+    body {
+      overflow-x: hidden;
+      background-color: #0a0a0a; /* Fondo negro profundo */
+    }
+    
+    /* Sección de inicio con fondo más limpio */
+    #inicio {
+        background-repeat: no-repeat;
+        background-position: center;
+        background-size: cover;
+        opacity: 0.9;
+        min-height: 80vh;
+    }
+
+    .sparkle {
+      position: absolute;
+      background-color: #f0d9b5; /* Dorado claro */
+      box-shadow: 0 0 5px #f0d9b5;
+      border-radius: 50%;
+      pointer-events: none;
+      opacity: 0;
+      /* Animaciones: caída lenta y parpadeo de opacidad */
+      animation: fall 10s linear infinite, flicker 1s ease-in-out infinite alternate;
+      z-index: 0; /* Asegura que esté detrás del contenido */
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(-100vh); opacity: 0; }
+      5% { opacity: 1; }
+      95% { opacity: 1; }
+      100% { transform: translateY(100vh); opacity: 0; }
+    }
+
+    @keyframes flicker {
+      from { opacity: 0.8; }
+      to { opacity: 1; }
+    }
+
+    /* 2. Estilos para el Menú Móvil (Transición lateral) */
+    .mobile-menu-links {
+        transform: translateX(100%);
+    }
+    .mobile-menu-links.active {
+        transform: translateX(0);
+    }
+    
+    /* Overlay para oscurecer el fondo */
+    #menu-overlay {
+        visibility: hidden;
+        opacity: 0;
+        transition: opacity 0.3s, visibility 0.3s;
+    }
+    #menu-overlay.active {
+        visibility: visible;
+        opacity: 1;
+    }
+
+    /* 3. Comportamiento de desplazamiento suave */
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    /* Z-index para asegurar que el contenido esté sobre la escarcha */
+    section {
+        position: relative;
+        z-index: 10;
+    }
+  </style>
+</head>
+<body class="bg-primary-dark text-accent-gold min-h-screen">
+
+  <!-- Contenedor de la Decoración de Escarcha -->
+  <div id="glitter-container" class="fixed top-0 left-0 w-full h-full"></div>
+
+  <!-- Overlay de Menú (Para la parte oscura que cierra al hacer click) -->
+  <div id="menu-overlay" class="fixed inset-0 bg-black/50 z-40 md:hidden"></div>
+
+  <!-- Encabezado Fijo y Navegación Responsiva -->
+  <header class="fixed top-0 left-0 w-full bg-primary-dark/90 backdrop-blur-sm shadow-xl z-50 transition-all duration-300">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center h-20">
+      
+      <!-- LUGAR DEL LOGO (Ahora es el Título en la izquierda) -->
+      <a href="#inicio" class="py-2 text-3xl font-bold text-light-gold">
+        Touch Beauty Studio
+      </a>
+
+      <!-- Navegación de Escritorio -->
+      <nav class="hidden md:flex space-x-8">
+        <a href="#inicio" class="text-lg font-medium hover:text-light-gold transition duration-300 p-2 rounded-md">Inicio</a>
+        <a href="#quienes-somos" class="text-lg font-medium hover:text-light-gold transition duration-300 p-2 rounded-md">Quiénes Somos</a>
+        <a href="#servicios" class="text-lg font-medium hover:text-light-gold transition duration-300 p-2 rounded-md">Servicios</a>
+        <a href="#promociones" class="text-lg font-medium hover:text-light-gold transition duration-300 p-2 rounded-md">Promociones</a>
+        <a href="#video" class="text-lg font-medium hover:text-light-gold transition duration-300 p-2 rounded-md">Video</a>
+        <a href="#contacto" class="text-lg font-medium hover:text-light-gold transition duration-300 p-2 rounded-md">Contacto</a>
+      </nav>
+
+      <!-- Logo DERECHO (Decorativo) y Botón de Menú -->
+      <div class="flex items-center space-x-4">
+          <!-- Logo en la esquina derecha (visible solo en escritorio) - USANDO EL LOGO SUBIDO -->
+          <img src="logohtml.jpg" alt="Logo Decorativo" class="hidden md:block h-12 w-auto object-contain opacity-80" onerror="this.onerror=null;this.src='https://placehold.co/150x60/0a0a0a/f0d9b5?text=Error'" />
+
+          <!-- Botón de Menú Móvil (Hamburguesa) -->
+          <button id="hamburger-button" class="md:hidden text-light-gold hover:text-white focus:outline-none p-2 rounded-md">
+            <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+            </svg>
+          </button>
+      </div>
+
+    </div>
+
+    <!-- Menú Móvil (Oculto por defecto y deslizable) -->
+    <nav id="mobile-menu" class="mobile-menu-links fixed top-20 right-0 h-full w-64 bg-primary-dark/95 shadow-2xl transition-transform duration-500 ease-in-out md:hidden flex flex-col items-start pt-6 border-l border-accent-gold/20 z-50">
+      <a href="#inicio" class="block w-full text-left px-5 py-3 text-lg font-medium text-light-gold hover:bg-light-gold/10 transition duration-300">Inicio</a>
+      <a href="#quienes-somos" class="block w-full text-left px-5 py-3 text-lg font-medium text-light-gold hover:bg-light-gold/10 transition duration-300">Quiénes Somos</a>
+      <a href="#servicios" class="block w-full text-left px-5 py-3 text-lg font-medium text-light-gold hover:bg-light-gold/10 transition duration-300">Servicios</a>
+      <a href="#promociones" class="block w-full text-left px-5 py-3 text-lg font-medium text-light-gold hover:bg-light-gold/10 transition duration-300">Promociones</a>
+      <a href="#video" class="block w-full text-left px-5 py-3 text-lg font-medium text-light-gold hover:bg-light-gold/10 transition duration-300">Video</a>
+      <a href="#contacto" class="block w-full text-left px-5 py-3 text-lg font-medium text-light-gold hover:bg-light-gold/10 transition duration-300">Contacto</a>
+    </nav>
+  </header>
+  
+  <main class="pt-20">
+
+    <!-- Inicio Section -->
+    <section id="inicio" class="p-8 max-w-4xl mx-auto text-center pt-32 flex flex-col items-center">
+      
+      <!-- LOGO CENTRAL (GRANDE) - USANDO EL LOGO SUBIDO -->
+      <img 
+        <img 
+  src="logohtml.jpg" 
+  alt="Logo principal Touch Beauty Studio" 
+  class="w-48 h-48 rounded-full object-cover mb-8 border-4 border-accent-gold shadow-2xl" 
+  onerror="this.onerror=null;this.src='https://placehold.co/200x200/0a0a0a/f0d9b5?text=LOGO+NO+DISPONIBLE'" 
+/>
+      />
+
+      <!-- TEXTO DONDE ESTABA EL LOGO (Ahora debajo del logo central) -->
+      <h3 class="text-2xl font-light italic text-accent-gold mb-4">“Estilo único, belleza sin límites”</h3>
+      
+      <p class="text-xl leading-relaxed bg-primary-dark/70 p-4 rounded-xl inline-block shadow-2xl">Somos un centro estético especializado en maquillaje y peinados para todo tipo de ocasión, además de ofrecer excelentes servicios de manicura y pedicura con un toque profesional y elegante. Nuestra misión es realzar tu belleza con un toque de lujo.</p>
+      
+      <a href="#servicios" class="mt-12 inline-block bg-accent-gold text-primary-dark font-bold py-3 px-8 rounded-full shadow-xl hover:bg-light-gold transition duration-300 transform hover:scale-105">
+        Explorar Servicios
+      </a>
+      
+      <!-- Título de la sección como una pequeña etiqueta al final (donde NO estaba el logo) -->
+      <p class="mt-8 text-xs uppercase tracking-widest opacity-50">Sección principal</p>
+      
+    </section>
+
+    <!-- Quienes Somos Section -->
+    <section id="quienes-somos" class="p-8 max-w-4xl mx-auto text-center py-20">
+      <h2 class="text-4xl font-bold text-light-gold mb-12 border-b-2 border-accent-gold/50 inline-block pb-1">👩‍🎨 Nuestro Equipo de Expertos ✨</h2>
+      <div class="flex flex-wrap justify-center gap-6">
+        
+        <div class="bg-white/5 p-6 rounded-2xl shadow-2xl w-full sm:w-56 transition duration-300 hover:shadow-light-gold/30 hover:scale-[1.02] border border-transparent hover:border-accent-gold">
+          <h3 class="text-2xl font-semibold text-light-gold">Daniela Díaz 💄</h3>
+          <p class="text-accent-gold mt-1">Maquilladora Principal</p>
+        </div>
+        
+        <div class="bg-white/5 p-6 rounded-2xl shadow-2xl w-full sm:w-56 transition duration-300 hover:shadow-light-gold/30 hover:scale-[1.02] border border-transparent hover:border-accent-gold">
+          <h3 class="text-2xl font-semibold text-light-gold">Yuly García 💅</h3>
+          <p class="text-accent-gold mt-1">Especialista en Uñas</p>
+        </div>
+        
+        <div class="bg-white/5 p-6 rounded-2xl shadow-2xl w-full sm:w-56 transition duration-300 hover:shadow-light-gold/30 hover:scale-[1.02] border border-transparent hover:border-accent-gold">
+          <h3 class="text-2xl font-semibold text-light-gold">Sebastian Sandoval 📱</h3>
+          <p class="text-accent-gold mt-1">Marketing y Estrategia</p>
+        </div>
+        
+      </div>
+    </section>
+
+    <!-- Servicios Section -->
+    <section id="servicios" class="p-8 max-w-4xl mx-auto text-center py-20">
+      <h2 class="text-4xl font-bold text-light-gold mb-12 border-b-2 border-accent-gold/50 inline-block pb-1">💋 Servicios y Precios 💇‍♀️</h2>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        
+        <div class="bg-white/5 p-5 rounded-xl text-left shadow-lg border border-accent-gold/10 hover:border-light-gold/50 transition duration-300">
+  <img src="semipermanente.jpg" alt="Esmaltado Semipermanente" class="w-32 h-32 object-cover rounded-full mx-auto mb-4 border-2 border-accent-gold shadow-md" />
+  <h3 class="text-xl font-bold text-light-gold text-center">Esmaltado Semipermanente</h3>
+  <p class="text-sm mt-1 text-center">$30,000 - $40,000</p>
+</div>
+        
+     <div class="bg-white/5 p-5 rounded-xl text-left shadow-lg border border-accent-gold/10 hover:border-light-gold/50 transition duration-300">
+  <img src="polygel.jpg" alt="Esmaltado en Polygel" class="w-32 h-32 object-cover rounded-full mx-auto mb-4 border-2 border-accent-gold shadow-md" />
+  <h3 class="text-xl font-bold text-light-gold text-center">Esmaltado en Polygel</h3>
+  <p class="text-sm mt-1 text-center">$45,000 - $55,000</p>
+</div>
+        
+        <div class="bg-white/5 p-5 rounded-xl text-left shadow-lg border border-accent-gold/10 hover:border-light-gold/50 transition duration-300">
+  <img src="press.jpg" alt="Press On Nails" class="w-32 h-32 object-cover rounded-full mx-auto mb-4 border-2 border-accent-gold shadow-md" />
+  <h3 class="text-xl font-bold text-light-gold text-center">Press On Nails</h3>
+  <p class="text-sm mt-1 text-center">$40,000 - $50,000</p>
+</div>
+        
+        <div class="bg-white/5 p-5 rounded-xl text-left shadow-lg border border-accent-gold/10 hover:border-light-gold/50 transition duration-300">
+          <h3 class="text-xl font-bold text-light-gold">Pedicura Completa</h3>
+          <p class="text-sm mt-1">Desde $35,000</p>
+        </div>
+        
+        <div class="bg-white/5 p-5 rounded-xl text-left shadow-lg border border-accent-gold/10 hover:border-light-gold/50 transition duration-300">
+  <img src="maquillaje.jpg" alt="Maquillaje Básico" class="w-32 h-32 object-cover rounded-full mx-auto mb-4 border-2 border-accent-gold shadow-md" />
+  <h3 class="text-xl font-bold text-light-gold text-center">Maquillaje Básico</h3>
+  <p class="text-sm mt-1 text-center">Desde $35,000</p>
+</div>
+        
+        <div class="bg-white/5 p-5 rounded-xl text-left shadow-lg border border-accent-gold/10 hover:border-light-gold/50 transition duration-300">
+          <h3 class="text-xl font-bold text-light-gold">Maquillaje de Noche/Fiesta</h3>
+          <p class="text-sm mt-1">$45,000</p>
+        </div>
+        
+        <div class="bg-white/5 p-5 rounded-xl text-left shadow-lg border border-accent-gold/10 hover:border-light-gold/50 transition duration-300">
+          <h3 class="text-xl font-bold text-light-gold">Maquillaje para Quinceañeras</h3>
+          <p class="text-sm mt-1">$65,000</p>
+        </div>
+        
+        <div class="bg-white/5 p-5 rounded-xl text-left shadow-lg border border-accent-gold/10 hover:border-light-gold/50 transition duration-300">
+          <h3 class="text-xl font-bold text-light-gold">Asesorías (Virtual/Presencial)</h3>
+          <p class="text-sm mt-1">$20,000 - $40,000</p>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- Promociones Section -->
+    <section id="promociones" class="p-8 max-w-4xl mx-auto text-center py-20">
+      <h2 class="text-4xl font-bold text-light-gold mb-12 border-b-2 border-accent-gold/50 inline-block pb-1">🎁 Promociones Exclusivas 💖</h2>
+      <div class="bg-accent-gold/10 p-8 rounded-2xl shadow-2xl border border-accent-gold/20">
+        <p class="text-2xl font-medium text-light-gold leading-snug">
+          ¡Lleva a tu mejor amiga! 
+        </p>
+        <p class="text-lg mt-3">
+          Si asisten o cancelan el domicilio dos personas, el servicio total tiene un precio más económico. ¡Belleza compartida, mejor precio! 💅
+        </p>
+      </div>
+    </section>
+
+    <!-- Video Section -->
+    <section id="video" class="p-8 max-w-4xl mx-auto text-center py-20">
+      <h2 class="text-4xl font-bold text-light-gold mb-12 border-b-2 border-accent-gold/50 inline-block pb-1">🎥 Video Promocional ✨</h2>
+      <!-- Contenedor Responsive para el Iframe (YouTube) -->
+      <div class="w-full rounded-xl overflow-hidden shadow-2xl shadow-light-gold/10">
+        <iframe 
+          class="w-full h-[400px] sm:h-[500px]"
+          src="https://www.youtube.com/embed/4zQ67gUF3XQ" 
+          title="YouTube video player"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+          allowfullscreen>
+        </iframe>
+      </div>
+    </section>
+
+    <!-- Contacto Section -->
+    <section id="contacto" class="p-8 max-w-4xl mx-auto text-center py-20">
+      <h2 class="text-4xl font-bold text-light-gold mb-12 border-b-2 border-accent-gold/50 inline-block pb-1">📞 Contáctanos 💬</h2>
+      <div class="space-y-4 text-xl">
+        <p>📧 <b class="text-light-gold">Email:</b> touchbeautyystudio@gmail.com</p>
+        <p>📱 <b class="text-light-gold">Instagram:</b> @Touch_beautystudiooficial</p>
+        <p>📞 <b class="text-light-gold">Teléfono:</b> 3006454199</p>
+        <p>📍 <b class="text-light-gold">Dirección:</b> Carrera 151 #136a - 60 (Punto físico)</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pie de Página -->
+  <footer class="bg-primary-dark/95 border-t border-accent-gold/20 mt-10 py-6 text-center text-sm text-accent-gold">
+    <p>© 2025 Touch Beauty Studio | Estilo único, belleza sin límites 💖</p>
+  </footer>
+
+  <script>
+    // --- JavaScript para Menú Responsivo y Efecto de Escarcha Dorada ---
+
+    const hamburgerButton = document.getElementById('hamburger-button');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const menuOverlay = document.getElementById('menu-overlay'); // Nuevo elemento
+    const menuLinks = mobileMenu.querySelectorAll('a');
+    const glitterContainer = document.getElementById('glitter-container');
+    
+    // Función para cerrar el menú y limpiar el estado del body
+    function closeMenu() {
+        mobileMenu.classList.remove('active');
+        menuOverlay.classList.remove('active');
+        document.body.style.overflow = 'auto'; // Restaurar desplazamiento
+    }
+
+    // 1. Alternar Menú Móvil
+    hamburgerButton.addEventListener('click', () => {
+      mobileMenu.classList.toggle('active');
+      menuOverlay.classList.toggle('active'); // Activar/Desactivar overlay
+      // Deshabilitar el desplazamiento del cuerpo cuando el menú está abierto
+      document.body.style.overflow = mobileMenu.classList.contains('active') ? 'hidden' : 'auto';
+    });
+    
+    // 2. Cerrar el menú al hacer clic en el overlay o en un enlace
+    menuOverlay.addEventListener('click', closeMenu);
+
+    menuLinks.forEach(link => {
+      link.addEventListener('click', closeMenu);
+    });
+
+
+    // 3. Generador de Efecto de Escarcha Dorada
+    const sparkleCount = 70; // Mayor cantidad de escarcha para un efecto más denso
+    
+    // Función para crear y añadir una chispa
+    function createSparkle() {
+      const sparkle = document.createElement('div');
+      sparkle.classList.add('sparkle');
+
+      // Tamaño aleatorio (1px a 3px)
+      const size = Math.random() * 2 + 1;
+      sparkle.style.width = `${size}px`;
+      sparkle.style.height = `${size}px`;
+
+      // Posición horizontal aleatoria
+      sparkle.style.left = `${Math.random() * 100}vw`;
+
+      // Retraso y duración de animación aleatorios
+      const animationDelay = Math.random() * 15; 
+      const animationDuration = Math.random() * 8 + 10; 
+
+      sparkle.style.animationDelay = `${animationDelay}s, ${Math.random()}s`;
+      sparkle.style.animationDuration = `${animationDuration}s, 1s`;
+
+      glitterContainer.appendChild(sparkle);
+    }
+
+    // Generar todas las chispas
+    for (let i = 0; i < sparkleCount; i++) {
+      createSparkle();
+    }
+    
+  </script>
+</body>
+</html>
